@@ -193,7 +193,7 @@ mod integration_tests {
             .and_then(|set| set.asset_for(Some("gzip"), Some("de, en")));
         assert!(asset.is_some());
         let asset = asset.unwrap();
-        assert_eq!(asset.encoding, Encoding::Brotli); // Most preferred available encoding
+        assert_eq!(asset.encoding, Encoding::Identity); // The client can't read brotli
         assert_eq!(asset.lang, Some(langid!("en"))); // Fallback language
     }
 
@@ -290,8 +290,8 @@ mod integration_tests {
             .unwrap();
         assert_eq!(asset.encoding, Encoding::Gzip);
 
-        // Fallback to most preferred available when none match
+        // Fallback to uncompressed when none match
         let asset = TEST_FILE_ASSET.asset_for(Some("compress"), None).unwrap(); // Unknown encoding
-        assert_eq!(asset.encoding, Encoding::Brotli); // Most preferred available
+        assert_eq!(asset.encoding, Encoding::Identity);
     }
 }
