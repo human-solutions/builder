@@ -10,7 +10,10 @@ use wasmbin::{
 };
 
 fn as_custom_section(section: &Section) -> Option<&CustomSection> {
-    section.try_as()?.try_contents().ok()
+    match section {
+        Section::Custom(blob) => blob.try_contents().ok(),
+        _ => None,
+    }
 }
 
 /// Get section type name and size information for debug output
@@ -23,18 +26,7 @@ fn get_section_debug_info(section: &Section) -> (String, Option<usize>) {
                 "Custom(invalid)".to_string()
             }
         }
-        Section::Type(_) => "Type".to_string(),
-        Section::Import(_) => "Import".to_string(),
-        Section::Function(_) => "Function".to_string(),
-        Section::Table(_) => "Table".to_string(),
-        Section::Memory(_) => "Memory".to_string(),
-        Section::Global(_) => "Global".to_string(),
-        Section::Export(_) => "Export".to_string(),
-        Section::Start(_) => "Start".to_string(),
-        Section::Element(_) => "Element".to_string(),
-        Section::DataCount(_) => "DataCount".to_string(),
-        Section::Code(_) => "Code".to_string(),
-        Section::Data(_) => "Data".to_string(),
+        _ => format!("{:?}", section.kind()),
     };
 
     // Try to get size information by checking if we can get raw bytes
@@ -45,6 +37,7 @@ fn get_section_debug_info(section: &Section) -> (String, Option<usize>) {
         Section::Function(blob) => blob.try_as_raw().ok().map(|bytes| bytes.len()),
         Section::Table(blob) => blob.try_as_raw().ok().map(|bytes| bytes.len()),
         Section::Memory(blob) => blob.try_as_raw().ok().map(|bytes| bytes.len()),
+        Section::Exception(blob) => blob.try_as_raw().ok().map(|bytes| bytes.len()),
         Section::Global(blob) => blob.try_as_raw().ok().map(|bytes| bytes.len()),
         Section::Export(blob) => blob.try_as_raw().ok().map(|bytes| bytes.len()),
         Section::Start(blob) => blob.try_as_raw().ok().map(|bytes| bytes.len()),

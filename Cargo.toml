@@ -41,15 +41,15 @@ aarch64-apple-darwin = "macos-15"
 
 [workspace.dependencies]
 anyhow = "1.0"
-base64 = "0.22"
-brotli = "8.0"
+base64 = "0.23"
+brotli = "9.1"
 camino-fs = { version = "0.1", features = ["serde"] }
 flate2 = "1.1"
-fluent-langneg = "0.14.1"
-fs-err = "3.1"
+fluent-langneg = "0.14"
+fs-err = "3.3"
 grass = "0.13"
 icu_locid = "1.5"
-lightningcss = { version = "1.0.0-alpha.67", features = ["browserslist"] }
+lightningcss = { version = "1.0.0-alpha.72", features = ["browserslist"] }
 log = "0.4"
 seahash = "4.1"
 serde = { version = "1.0", features = ["derive"] }
@@ -58,14 +58,14 @@ serde_yaml = "0.9"
 simplelog = "0.12"
 swift-package = "0.1"
 uniffi_bindgen = "0.29"
-uuid = { version = "1.18", features = ["v4"] }
-tempfile = "3.21"
+uuid = { version = "1.30", features = ["v4"] }
+tempfile = "3.27"
 time = "0.3"
-wasmbin = "0.8"
+wasmbin = "0.11"
 
 # Dev dependencies only
-insta = "1.40"
-rust-embed = "8.5"
+insta = "1.49"
+rust-embed = "8.14"
 wasm-bindgen-cli-support = "0.2"
-wasm-opt = "0.116"
+wasm-opt = "0.133"
 which = "8.0"

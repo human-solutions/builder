@@ -16,6 +16,8 @@ pub fn run(cmd: &UniffiCmd) {
     let udl_copy = cmd.out_dir.join(cmd.udl_file.file_name().unwrap());
     let cli_copy = cmd.out_dir.join("self.json");
     let conf_copy = cmd.out_dir.join("uniffi.toml");
+    // another builder version can generate other bindings
+    let cli = serde_json::to_string(&(env!("CARGO_PKG_VERSION"), cmd)).unwrap();
 
     log_trace!(
         "UNIFFI",
@@ -30,8 +32,7 @@ pub fn run(cmd: &UniffiCmd) {
         let udl_src_bytes = cmd.udl_file.read_bytes().unwrap();
         let is_udl_same = udl_ref_bytes == udl_src_bytes;
 
-        let prev_cli: UniffiCmd = serde_json::from_str(&cli_copy.read_string().unwrap()).unwrap();
-        let is_cli_same = prev_cli == *cmd;
+        let is_cli_same = cli_copy.read_string().unwrap() == cli;
 
         // Check if config file content changed
         let is_config_same = match (conf_copy.exists(), &cmd.config_file) {
@@ -51,7 +52,10 @@ pub fn run(cmd: &UniffiCmd) {
                 log_operation!("UNIFFI", "UDL file changed, regenerating bindings");
             }
             (_, false, _) => {
-                log_operation!("UNIFFI", "CLI parameters changed, regenerating bindings");
+                log_operation!(
+                    "UNIFFI",
+                    "CLI parameters or builder version changed, regenerating bindings"
+                );
             }
             (_, _, false) => {
                 log_operation!(
@@ -71,7 +75,7 @@ pub fn run(cmd: &UniffiCmd) {
         log_trace!("UNIFFI", "Copying config file: {}", config_file);
         config_file.cp(&conf_copy).unwrap();
     }
-    cli_copy.write(serde_json::to_string(cmd).unwrap()).unwrap();
+    cli_copy.write(cli).unwrap();
 
     if cmd.kotlin {
         log_operation!(
