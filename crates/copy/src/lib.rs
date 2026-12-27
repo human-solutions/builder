@@ -14,8 +14,7 @@ pub fn run(cmd: &mut CopyCmd) {
     log_operation!("COPY", "Output destinations: {}", cmd.output.len());
 
     if !cmd.src_dir.exists() {
-        log_command!("COPY", "Source directory not found: {}", cmd.src_dir);
-        return;
+        panic!("Source directory not found: {}", cmd.src_dir);
     }
 
     copy_files_to_site(
@@ -27,4 +26,10 @@ pub fn run(cmd: &mut CopyCmd) {
         },
         &mut cmd.output,
     );
+}
+
+#[test]
+#[should_panic(expected = "Source directory not found")]
+fn missing_source_directory_is_an_error() {
+    run(&mut CopyCmd::new("does/not/exist"));
 }

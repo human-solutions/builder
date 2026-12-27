@@ -6,7 +6,7 @@ members = ["crates/*"]
 exclude = ["crates/examples"]
 
 [workspace.package]
-version = "0.1.28"
+version = "0.1.29"
 repository = "https://github.com/human-solutions/builder"
 license = "MIT"
 edition = "2024"
@@ -40,7 +40,6 @@ anyhow = "1.0"
 base64 = "0.22"
 brotli = "8.0"
 camino-fs = { version = "0.1", features = ["serde"] }
-cargo_metadata = "0.22"
 flate2 = "1.1"
 fluent-langneg = "0.14.1"
 fs-err = "3.1"

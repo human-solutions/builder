@@ -22,4 +22,3 @@ uuid.workspace = true
 wasmbin.workspace = true
 wasm-bindgen-cli-support.workspace = true
 wasm-opt.workspace = true
-which.workspace = true

@@ -25,8 +25,10 @@ pub fn run(cmd: &mut LocalizedCmd) {
     log_operation!("LOCALIZED", "Found {} language variants", variants.len());
 
     if variants.is_empty() {
-        log_command!("LOCALIZED", "No matching files found, skipping processing");
-        return;
+        panic!(
+            "No '{}' files found in {}",
+            cmd.file_extension, cmd.input_dir
+        );
     }
 
     for (lang, content) in &variants {

@@ -18,37 +18,22 @@ pub fn run(cmd: &mut FontForgeCmd) {
         panic!("Font file not found: {:?}", sfd_file);
     }
 
-    let sfd_bytes = sfd_file.read_bytes().unwrap();
-    let hash = format!("{:x}", seahash::hash(&sfd_bytes));
-    log_operation!(
-        "FONTFORGE",
-        "Font file hash: {} ({} bytes)",
-        hash,
-        sfd_bytes.len()
-    );
-
     let sfd_dir = sfd_file.parent().unwrap();
+    let woff2_path = sfd_file.with_extension("woff2");
 
-    let generate_woff2 = if sum_file.exists() {
-        log_trace!("FONTFORGE", "Checking existing hash file: {}", sum_file);
-        let current_hash = sum_file.read_string().unwrap();
-        let needs_regeneration = hash != current_hash;
-        if needs_regeneration {
-            log_operation!("FONTFORGE", "Hash changed, regeneration needed");
-        } else {
-            log_operation!("FONTFORGE", "Hash unchanged, skipping regeneration");
-        }
-        needs_regeneration
-    } else {
-        log_operation!("FONTFORGE", "No hash file found, initial generation needed");
-        true
-    };
+    let expected = sum_file.read_string().unwrap_or_default();
+    let generate_woff2 = expected.trim() != font_hashes(sfd_file, &woff2_path);
+    log_operation!("FONTFORGE", "Font needs generation: {}", generate_woff2);
+
+    if generate_woff2 && cmd.verify_only {
+        panic!("{name}.woff2 was not generated from the current {sfd_file}, regenerate the font");
+    }
 
     if generate_woff2 {
         generate_woff2_otf(sfd_dir, name);
 
         log_trace!("FONTFORGE", "Writing hash to: {}", sum_file);
-        sum_file.write(hash).unwrap();
+        sum_file.write(font_hashes(sfd_file, &woff2_path)).unwrap();
 
         let otf_file = sfd_dir.join(name).with_extension("otf");
 
@@ -67,7 +52,6 @@ pub fn run(cmd: &mut FontForgeCmd) {
     }
 
     let woff2_filename = format!("{name}.woff2");
-    let woff2_path = sfd_dir.join(&woff2_filename);
     let bytes = woff2_path.read_bytes().unwrap();
 
     log_operation!(
@@ -78,6 +62,12 @@ pub fn run(cmd: &mut FontForgeCmd) {
     );
     let site_file = SiteFile::new(name, "woff2");
     write_file_to_site(&site_file, &bytes, &mut cmd.output);
+}
+
+/// The hashes of both files, to detect when only one of them has been updated
+fn font_hashes(sfd: &Utf8Path, woff2: &Utf8Path) -> String {
+    let hash = |file: &Utf8Path| seahash::hash(&file.read_bytes().unwrap_or_default());
+    format!("{:x} {:x}", hash(sfd), hash(woff2))
 }
 
 fn generate_woff2_otf(sfd_dir: &Utf8Path, name: &str) {
@@ -115,4 +105,42 @@ fn macos_install_font(otf_file: &Utf8Path, name: &str) {
     log_trace!("FONTFORGE", "Installing font: {} -> {}", otf_file, dest);
     otf_file.cp(&dest).unwrap();
     log_operation!("FONTFORGE", "Font installed to macOS Library/Fonts");
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    /// A font whose hash file matches, with the output going nowhere
+    fn verify_after(change: impl Fn(&Utf8Path)) {
+        let dir = tempfile::tempdir().unwrap();
+        let sfd = Utf8PathBuf::from_path(dir.path())
+            .unwrap()
+            .join("icons.sfd");
+        let woff2 = sfd.with_extension("woff2");
+        sfd.write("source").unwrap();
+        woff2.write("generated").unwrap();
+        sfd.with_extension("hash")
+            .write(font_hashes(&sfd, &woff2))
+            .unwrap();
+        change(&sfd);
+        run(&mut FontForgeCmd::new(sfd).verify_only(true));
+    }
+
+    #[test]
+    fn verify_only_accepts_a_current_font() {
+        verify_after(|_| {});
+    }
+
+    #[test]
+    #[should_panic(expected = "regenerate the font")]
+    fn verify_only_rejects_a_changed_source() {
+        verify_after(|sfd| sfd.write("changed").unwrap());
+    }
+
+    #[test]
+    #[should_panic(expected = "regenerate the font")]
+    fn verify_only_rejects_an_outdated_woff2() {
+        verify_after(|sfd| sfd.with_extension("woff2").write("old").unwrap());
+    }
 }

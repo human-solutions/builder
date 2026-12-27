@@ -53,7 +53,7 @@ mod tests {
             .filter(|asset| {
                 // Check if this asset uses the filesystem provider by trying to identify it
                 // This is a bit hacky but works for our test
-                asset.url_path.starts_with("/styles.css") || asset.url_path.starts_with("/app.js")
+                asset.url_path == STYLES_CSS.url_path || asset.url_path == APP_JS.url_path
             })
             .collect();
 
@@ -128,8 +128,8 @@ mod tests {
 
         // Test that we can find assets by URL (including site_dir paths)
         let expected_urls = [
-            "/styles.css",
-            "/app.js",
+            STYLES_CSS.url_path,
+            APP_JS.url_path,
             "/static/config.json",
             "/static/favicon.ico",
         ];
@@ -314,7 +314,7 @@ mod tests {
         // Look for localized welcome image
         let welcome_assets: Vec<_> = ASSETS
             .iter()
-            .filter(|asset| asset.url_path.contains("welcome.svg"))
+            .filter(|asset| asset.url_path == WELCOME_SVG.url_path)
             .collect();
 
         if !welcome_assets.is_empty() {

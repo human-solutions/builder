@@ -5,6 +5,7 @@ mod encoding;
 #[cfg(test)]
 mod tests;
 
+use crate::ext::OptStringExt;
 use crate::hash_output::HashCollector;
 use crate::{debug, is_trace, log_trace};
 pub use anyhow::Result;
@@ -189,23 +190,12 @@ pub fn write_file_to_site(site_file: &SiteFile, bytes: &[u8], output: &mut [Outp
         encodings.write(&path, bytes).unwrap();
 
         // Collect asset metadata for code generation
-        let url_path = if asset.subdir.as_str().is_empty() {
-            format!("/{}.{}", asset.name_ext.name, asset.name_ext.ext)
-        } else {
-            let clean_subdir = asset.subdir.as_str().trim_end_matches('/');
-            format!(
-                "/{}/{}.{}",
-                clean_subdir, asset.name_ext.name, asset.name_ext.ext
-            )
-        };
+        let folder = folder_name(asset.subdir.as_str());
+        let url_path = url_path(&folder, &asset.name_ext, &checksum);
 
         let metadata = AssetMetadata {
             url_path,
-            folder: if asset.subdir.as_str().is_empty() {
-                None
-            } else {
-                Some(asset.subdir.as_str().trim_end_matches('/').to_string())
-            },
+            folder,
             name: asset.name_ext.name.clone(),
             hash: checksum.clone(),
             ext: asset.name_ext.ext.clone(),
@@ -279,14 +269,10 @@ pub fn write_translations<P: Into<Utf8PathBuf>>(
             let collector = collectors.entry(hash_output_path.clone()).or_default();
 
             for (lang, _) in lang_and_bytes {
-                let file_path = if site_file.site_dir.is_some() {
+                let file_path = if let Some(site_dir) = &site_file.site_dir {
                     format!(
                         "{}/{}.{}/{}.{}",
-                        site_file.site_dir.as_ref().unwrap(),
-                        site_file.name,
-                        site_file.ext,
-                        lang,
-                        site_file.ext
+                        site_dir, site_file.name, site_file.ext, lang, site_file.ext
                     )
                 } else {
                     format!(
@@ -324,22 +310,12 @@ pub fn write_translations<P: Into<Utf8PathBuf>>(
             .map(|(lang, _)| lang.clone())
             .collect();
 
-        let url_path = if let Some(site_dir) = &site_file.site_dir {
-            if site_dir.is_empty() {
-                format!("/{}.{}", site_file.name, site_file.ext)
-            } else {
-                format!("/{}/{}.{}", site_dir, site_file.name, site_file.ext)
-            }
-        } else {
-            format!("/{}.{}", site_file.name, site_file.ext)
-        };
+        let folder = site_file.site_dir.as_deref().and_then(folder_name);
+        let url_path = url_path(&folder, &site_file, &checksum);
 
         let metadata = AssetMetadata {
             url_path,
-            folder: site_file
-                .site_dir
-                .as_ref()
-                .map(|s| s.trim_end_matches('/').to_string()),
+            folder,
             name: site_file.name.clone(),
             hash: checksum.clone(),
             ext: site_file.ext.clone(),
@@ -362,6 +338,22 @@ pub fn write_translations<P: Into<Utf8PathBuf>>(
             );
         }
     }
+}
+
+fn folder_name(dir: &str) -> Option<String> {
+    let dir = dir.trim_matches('/');
+    (!dir.is_empty()).then(|| dir.to_string())
+}
+
+/// The url includes the checksum so that it changes with the content
+fn url_path(folder: &Option<String>, file: &SiteFile, checksum: &Option<String>) -> String {
+    format!(
+        "/{}{}{}.{}",
+        folder.postfixed_or_default('/'),
+        file.name,
+        checksum.prefixed_or_default('.'),
+        file.ext
+    )
 }
 
 fn checksum_for_all<'a>(bytes_it: impl Iterator<Item = &'a [u8]>) -> String {

@@ -1,6 +1,5 @@
 mod dwarf;
 
-use anyhow::Context;
 use base64::{Engine, engine::general_purpose::URL_SAFE};
 use builder_command::{DebugSymbolsMode, WasmProcessingCmd};
 use camino_fs::*;
@@ -13,7 +12,7 @@ use crate::dwarf::split_debug_symbols;
 
 pub fn run(cmd: &mut WasmProcessingCmd) {
     let _timer = Timer::new("WASM processing");
-    let release = matches!(cmd.profile, builder_command::Profile::Release);
+    let release = !matches!(cmd.profile, builder_command::Profile::Debug);
     let package_name = cmd.package.replace("-", "_");
 
     log_command!(
@@ -24,48 +23,16 @@ pub fn run(cmd: &mut WasmProcessingCmd) {
     );
     log_operation!("WASM", "Debug symbols mode: {:?}", cmd.debug_symbols);
 
-    let tmp_dir = Utf8PathBuf::from("target/wasm_tmp");
-    log_trace!("WASM", "Creating temp directory: {}", tmp_dir);
-    tmp_dir.mkdirs().unwrap();
+    // unique, since several builders can run at the same time
+    let tmp = tempfile::tempdir().unwrap();
+    let tmp_dir = Utf8PathBuf::from_path(tmp.path()).unwrap();
+    log_trace!("WASM", "Created temp directory: {}", tmp_dir);
 
     let wasm_path = Utf8PathBuf::from(format!(
         "target/wasm32-unknown-unknown/{}/{package_name}.wasm",
         cmd.profile.as_target_folder()
     ));
     log_operation!("WASM", "Source WASM path: {}", wasm_path);
-
-    let wasm_mtime = wasm_path
-        .mtime()
-        .with_context(|| format!("Failed to get mtime for {}", wasm_path))
-        .unwrap();
-
-    let wasm_mtime_path = wasm_path.with_extension("wasm.mtime");
-
-    if wasm_mtime_path.exists() {
-        let prev_mtime = wasm_mtime_path.mtime().unwrap();
-        log_trace!(
-            "WASM",
-            "Previous mtime: {:?}, current mtime: {:?}",
-            prev_mtime,
-            wasm_mtime
-        );
-        if wasm_mtime == prev_mtime {
-            log_command!("WASM", "No changes detected, skipping processing");
-            return;
-        }
-        log_operation!("WASM", "WASM file changed, proceeding with processing");
-    } else {
-        log_operation!(
-            "WASM",
-            "First time processing, creating mtime tracking file"
-        );
-        wasm_mtime_path
-            .write("this file has the mtime of the last time the wasm was built")
-            .unwrap();
-    }
-    // we use the std::fs as fs_err doesn't support setting mtime
-    let wasm_mtime_file = std::fs::File::open(&wasm_mtime_path).unwrap();
-    wasm_mtime_file.set_modified(wasm_mtime).unwrap();
 
     let keep_debug = !matches!(cmd.debug_symbols, DebugSymbolsMode::Strip);
     log_operation!("WASM", "Keep debug symbols: {}", keep_debug);
@@ -85,10 +52,6 @@ pub fn run(cmd: &mut WasmProcessingCmd) {
         .generate(&tmp_dir)
         .unwrap();
 
-    let files = tmp_dir
-        .ls()
-        .filter(|p| p.extension() == Some("wasm") || p.extension() == Some("js"));
-
     let wasm_file_path = tmp_dir.join(format!("{package_name}_bg.wasm"));
 
     if release {
@@ -97,19 +60,19 @@ pub fn run(cmd: &mut WasmProcessingCmd) {
             "Running wasm-opt (size optimization, debug_info={})",
             keep_debug
         );
-        let tmp = tmp_dir.with_extension("wasm-opt.wasm");
+        let optimized = tmp_dir.join("wasm-opt.tmp");
         let original_size = wasm_file_path.metadata().unwrap().len();
 
         OptimizationOptions::new_optimize_for_size_aggressively()
             .debug_info(keep_debug)
-            .run(&wasm_file_path, &tmp)
+            .run(&wasm_file_path, &optimized)
             .unwrap();
 
-        let optimized_size = tmp.metadata().unwrap().len();
-        tmp.mv(&wasm_file_path).unwrap();
+        let optimized_size = optimized.metadata().unwrap().len();
+        optimized.mv(&wasm_file_path).unwrap();
 
         let savings =
-            ((original_size - optimized_size) as f64 / original_size as f64 * 100.0) as i32;
+            ((original_size as f64 - optimized_size as f64) / original_size as f64 * 100.0) as i32;
         log_operation!(
             "WASM",
             "Optimization complete: {} -> {} bytes ({}% reduction)",
@@ -149,6 +112,9 @@ pub fn run(cmd: &mut WasmProcessingCmd) {
 
     log_operation!("WASM", "Computing checksums and collecting files");
     let mut hasher = seahash::SeaHasher::new();
+    let files = tmp_dir
+        .ls()
+        .filter(|p| p.extension() == Some("wasm") || p.extension() == Some("js"));
     let file_and_content = files
         .into_iter()
         .map(|p| {
@@ -216,6 +182,4 @@ pub fn run(cmd: &mut WasmProcessingCmd) {
             write_file_to_site(&site_file, contents, &mut opts);
         }
     }
-    log_trace!("WASM", "Removing tmp dir: {}", tmp_dir);
-    tmp_dir.rm().unwrap();
 }

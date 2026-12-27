@@ -47,7 +47,10 @@ mod tests {
             .find(|m| m.name == "style" && m.ext == "css")
             .expect("CSS metadata should be collected");
 
-        assert_eq!(css_metadata.url_path, "/style.css");
+        assert_eq!(
+            css_metadata.url_path,
+            format!("/style.{}.css", css_metadata.hash.as_ref().unwrap())
+        );
         assert!(css_metadata.folder.is_none());
         assert!(css_metadata.hash.is_some()); // Should have checksum
         assert_eq!(css_metadata.mime, "text/css");
@@ -66,7 +69,10 @@ mod tests {
             .find(|m| m.name == "app" && m.ext == "js")
             .expect("JS metadata should be collected");
 
-        assert_eq!(js_metadata.url_path, "/js/app.js");
+        assert_eq!(
+            js_metadata.url_path,
+            format!("/js/app.{}.js", js_metadata.hash.as_ref().unwrap())
+        );
         assert_eq!(js_metadata.folder, Some("js".to_string()));
         assert_eq!(js_metadata.mime, "application/javascript");
 
@@ -76,7 +82,13 @@ mod tests {
             .find(|m| m.name == "messages" && m.ext == "json")
             .expect("Translation metadata should be collected");
 
-        assert_eq!(translations_metadata.url_path, "/messages.json");
+        assert_eq!(
+            translations_metadata.url_path,
+            format!(
+                "/messages.{}.json",
+                translations_metadata.hash.as_ref().unwrap()
+            )
+        );
         assert!(translations_metadata.available_languages.is_some());
         let langs = translations_metadata.available_languages.as_ref().unwrap();
         assert_eq!(langs.len(), 3);

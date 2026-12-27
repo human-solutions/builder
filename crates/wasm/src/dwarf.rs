@@ -1,5 +1,5 @@
 use fs_err::File;
-use std::io::{BufReader, BufWriter};
+use std::io::BufWriter;
 
 use anyhow::bail;
 use camino_fs::*;
@@ -119,7 +119,8 @@ pub fn split_debug_symbols(
     wasm_debug_path: &Utf8PathBuf,
 ) -> anyhow::Result<()> {
     log::debug!("Reading WASM file {}", wasm_path);
-    let mut module = Module::decode_from(BufReader::new(File::open(wasm_path)?))
+    let bytes = fs_err::read(wasm_path)?;
+    let mut module = Module::decode_from(bytes.as_slice())
         .map_err(|e| anyhow::anyhow!("Failed to decode WASM module: {}", e))?;
 
     // Debug output: Original module sections
@@ -144,7 +145,8 @@ pub fn split_debug_symbols(
         bail!("WASM file already has a build id");
     }
 
-    let build_num = Uuid::new_v4();
+    // derived from the content, so that it does not make the output and its url change by itself
+    let build_num = Uuid::from_u64_pair(seahash::hash(&bytes), bytes.len() as u64);
     log::info!("Using build id: {build_num}");
 
     let build_id = build_num.as_bytes().to_vec();

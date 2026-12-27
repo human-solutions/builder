@@ -9,6 +9,10 @@ pub struct FontForgeCmd {
     pub font_file: Utf8PathBuf,
 
     pub output: Vec<Output>,
+
+    /// Fail instead of running FontForge when the generated font is out of date
+    #[serde(default)]
+    pub verify_only: bool,
 }
 
 impl FontForgeCmd {
@@ -16,7 +20,15 @@ impl FontForgeCmd {
         Self {
             font_file: font_file.into(),
             output: Vec::new(),
+            verify_only: false,
         }
+    }
+
+    /// Use the already generated woff2 and fail if it doesn't match the font
+    /// file, so that builds neither need FontForge nor write to the sources.
+    pub fn verify_only(mut self, verify_only: bool) -> Self {
+        self.verify_only = verify_only;
+        self
     }
 
     pub fn add_output(mut self, output: Output) -> Self {

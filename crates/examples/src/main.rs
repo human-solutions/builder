@@ -149,8 +149,8 @@ fn main() {
 
     // Test URL-based lookups with content negotiation
     let test_urls = [
-        "/styles.css",
-        "/app.js",
+        STYLES_CSS.url_path,
+        APP_JS.url_path,
         "/static/config.json",
         "/static/favicon.ico",
     ];

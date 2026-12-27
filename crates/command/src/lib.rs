@@ -11,10 +11,9 @@ mod wasm;
 use std::{env, path::Path, process::Command};
 
 pub use assemble::AssembleCmd;
-use camino_fs::Utf8PathBuf;
+use camino_fs::{Utf8PathBuf, Utf8PathExt};
 pub use copy::CopyCmd;
 pub use fontforge::FontForgeCmd;
-use fs_err as fs;
 pub use localized::LocalizedCmd;
 use log::LevelFilter;
 pub use out::{AssetMetadata, DataProvider, Encoding, Output};
@@ -51,13 +50,14 @@ impl LogLevel {
 
 #[derive(Debug, PartialEq, Serialize, Deserialize)]
 pub struct BuilderCmd {
+    /// The version of this library, checked by the binary
+    version: String,
     pub log_level: LogLevel,
     pub log_destination: LogDestination,
     pub release: bool,
     /// The directory where the builder.toml file is located
     /// Defaults to env OUT_DIR
     pub builder_toml: Utf8PathBuf,
-    in_cargo: bool,
     pub cmds: Vec<Cmd>,
 }
 
@@ -76,11 +76,11 @@ impl BuilderCmd {
         };
 
         Self {
+            version: env!("CARGO_PKG_VERSION").to_string(),
             cmds: Vec::new(),
             log_level: LogLevel::Normal,
             log_destination: default_log_destination,
             release: env::var("PROFILE").unwrap_or_default() == "release",
-            in_cargo: env::var("CARGO").is_ok(),
             builder_toml: Utf8PathBuf::from(
                 env::var("OUT_DIR").ok().unwrap_or_else(|| ".".to_string()),
             )
@@ -156,61 +156,45 @@ impl BuilderCmd {
         self
     }
 
+    /// Run with the `builder` binary found on the `PATH`.
     pub fn run(self) {
-        let path = &self.builder_toml;
-
-        if let Some(parent) = path.parent()
-            && !parent.exists()
-        {
-            fs::create_dir_all(parent).unwrap();
-        }
-
-        self.log(&format!("Writing builder.yaml to {path}"));
-        let yaml_content = serde_yaml::to_string(&self).unwrap();
-        fs::write(path, yaml_content).unwrap();
-
-        let cmd = Command::new("builder")
-            .arg(self.builder_toml.as_str())
-            .status()
-            .unwrap();
-
-        self.log(&format!("Processed {path}"));
-        if cmd.success() {
-            self.log("Command succeeded");
-        } else {
-            panic!("Command failed");
-        }
+        self.exec("builder")
     }
 
-    /// Execute using a specific binary path, automatically appending the config file path
+    /// Run with a specific builder binary.
     ///
-    /// Examples:
-    /// - `exec("target/release/builder")` → runs `target/release/builder /path/to/config.yaml`
-    /// - `exec("target/debug/builder")` → runs `target/debug/builder /path/to/config.yaml`
+    /// Panics if the binary's version differs from this library's, since the
+    /// configuration format is only guaranteed to match within one version.
     pub fn exec(self, binary_path: &str) {
+        let binary_path = binary_path.trim();
+        Self::check_binary_version(binary_path);
+
         let path = &self.builder_toml;
-
-        if let Some(parent) = path.parent()
-            && !parent.exists()
-        {
-            fs::create_dir_all(parent).unwrap();
-        }
-
         self.log(&format!("Writing builder.yaml to {path}"));
-        let yaml_content = serde_yaml::to_string(&self).unwrap();
-        fs::write(path, yaml_content).unwrap();
+        path.write(serde_yaml::to_string(&self).unwrap()).unwrap();
 
-        // Execute the binary with the config file as argument
-        let cmd = Command::new(binary_path.trim())
+        let status = Command::new(binary_path)
             .arg(path.as_str())
             .status()
             .unwrap();
+        if !status.success() {
+            panic!("`{binary_path} {path}` failed ({status})");
+        }
+        self.log(&format!("Processed {path} using {binary_path}"));
+    }
 
-        self.log(&format!("Processed {path} using binary: {}", binary_path));
-        if cmd.success() {
-            self.log("Command succeeded");
-        } else {
-            panic!("Command failed");
+    fn check_binary_version(binary: &str) {
+        let expected = concat!("builder ", env!("CARGO_PKG_VERSION"));
+        let output = Command::new(binary)
+            .arg("-V")
+            .output()
+            .unwrap_or_else(|e| panic!("Could not run `{binary}`: {e}. Please install {expected}"));
+        let found = String::from_utf8_lossy(&output.stdout);
+        let found = found.trim();
+        if found != expected {
+            panic!(
+                "Builder version mismatch: `{binary}` is '{found}' but the builder-command library needs '{expected}'"
+            );
         }
     }
 
@@ -276,4 +260,10 @@ fn roundtrip_log_destinations() {
         let cmd2 = serde_json::from_str::<BuilderCmd>(&json).unwrap();
         assert_eq!(cmd, cmd2);
     }
+}
+
+#[test]
+#[should_panic(expected = "Builder version mismatch: `echo` is '-V'")]
+fn version_mismatch_is_detected_before_running() {
+    BuilderCmd::new().exec("echo");
 }

@@ -82,18 +82,10 @@ impl AssetSet {
         }
 
         // Check if the requested language is available (if specified)
-        if let Some(requested_lang) = lang {
-            if let Some(available_langs) = self.available_languages {
-                if !available_langs.contains(requested_lang) {
-                    return None;
-                }
-            } else {
-                // Language requested but no languages available
-                return None;
-            }
-        } else if self.available_languages.is_some() {
-            // No language requested but languages are available - this might be valid
-            // depending on use case, for now we'll allow it
+        if let Some(requested_lang) = lang
+            && !self.available_languages?.contains(requested_lang)
+        {
+            return None;
         }
 
         Some(Asset::new(

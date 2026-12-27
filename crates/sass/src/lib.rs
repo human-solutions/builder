@@ -54,6 +54,11 @@ pub fn run(sass_cmd: &mut SassCmd) {
     if !sass_cmd.replacements.is_empty() {
         let original_len = css.len();
         for (from, to) in &sass_cmd.replacements {
+            assert!(
+                css.contains(from),
+                "'{from}' to be replaced was not found in the css of {}",
+                sass_cmd.in_scss
+            );
             css = css.replace(from, to);
             log_trace!("SASS", "Replacement: '{}' -> '{}'", from, to);
         }
