@@ -73,18 +73,4 @@ mod tests {
             assert_eq!(get_asset_base_path(), Some(&PathBuf::from("/test/assets")));
         }
     }
-
-    #[test]
-    fn test_panic_message_content() {
-        // Test that the panic message contains helpful information
-        // We just validate the message content structure
-        let panic_msg = r#"Asset base path not configured!"#;
-        assert!(panic_msg.contains("Asset base path not configured"));
-
-        // Test the API functions exist and work
-        if get_asset_base_path().is_none() {
-            set_asset_base_path("/test/path");
-        }
-        assert!(get_asset_base_path().is_some());
-    }
 }

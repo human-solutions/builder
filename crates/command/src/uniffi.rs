@@ -5,13 +5,14 @@ use serde::{Deserialize, Serialize};
 pub struct UniffiCmd {
     pub udl_file: Utf8PathBuf,
 
+    /// Used for Kotlin instead of the `uniffi.toml` of the crate
     pub config_file: Option<Utf8PathBuf>,
 
     /// Where to generate the bindings
     pub out_dir: Utf8PathBuf,
 
     /// the .dylib or .so file to generate bindings for
-    /// normally in target/debug or target/release
+    /// normally in target/debug or target/release. It must not be stripped
     pub built_lib_file: Utf8PathBuf,
 
     pub library_name: String,
