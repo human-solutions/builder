@@ -1,5 +1,5 @@
 use crate::encoding::Encoding;
-use icu_locid::LanguageIdentifier;
+use icu_locale_core::LanguageIdentifier;
 
 /// The file path parts allows constructing a full path given encoding and optionally a language
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -92,7 +92,7 @@ impl FilePathParts {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use icu_locid::langid;
+    use icu_locale_core::langid;
 
     #[test]
     fn test_regular_file_no_hash_identity() {

@@ -8,8 +8,7 @@ repository.workspace = true
 version.workspace = true
 
 [dependencies]
-fluent-langneg.workspace = true
-icu_locid.workspace = true
+icu_locale_core.workspace = true
 rust-embed.workspace = true
 
 [dev-dependencies]

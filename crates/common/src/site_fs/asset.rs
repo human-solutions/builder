@@ -3,7 +3,7 @@ use std::{fmt::Display, str::Split};
 use super::AssetEncodings;
 use crate::debug;
 use camino_fs::{Utf8Path, Utf8PathBuf};
-use icu_locid::LanguageIdentifier;
+use icu_locale_core::LanguageIdentifier;
 
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Asset {

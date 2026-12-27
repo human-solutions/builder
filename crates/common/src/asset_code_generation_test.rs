@@ -3,7 +3,7 @@ mod tests {
     use crate::asset_code_generation::*;
     use builder_command::{AssetMetadata, Encoding};
     use camino_fs::Utf8PathBuf;
-    use icu_locid::langid;
+    use icu_locale_core::langid;
     use insta::assert_snapshot;
 
     #[test]

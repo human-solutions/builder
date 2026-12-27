@@ -100,7 +100,6 @@ Builder can automatically generate Rust code for asset management using the `bui
 ```rust
 // Generated assets.rs
 use builder_assets::*;
-use icu_locid::langid;
 
 pub static STYLE_CSS: AssetSet = AssetSet {
     url_path: "/style.css",

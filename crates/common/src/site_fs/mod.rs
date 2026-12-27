@@ -15,7 +15,7 @@ use base64::{Engine, engine::general_purpose::URL_SAFE};
 use builder_command::{AssetMetadata, Encoding as CmdEncoding, Output};
 use camino_fs::*;
 pub use encoding::AssetEncodings;
-use icu_locid::LanguageIdentifier;
+use icu_locale_core::LanguageIdentifier;
 use seahash::SeaHasher;
 use std::sync::OnceLock;
 use std::{collections::BTreeMap, hash::Hasher, sync::Mutex};

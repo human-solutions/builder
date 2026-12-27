@@ -1,5 +1,5 @@
 use crate::{encoding::Encoding, file_path::FilePathParts};
-use icu_locid::LanguageIdentifier;
+use icu_locale_core::LanguageIdentifier;
 
 /// An asset represents a specific variant of a file with a particular encoding and language.
 /// It contains all the information needed to load the actual file data.
@@ -67,7 +67,7 @@ impl Asset {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use icu_locid::langid;
+    use icu_locale_core::langid;
 
     // Mock provider function for testing
     static MOCK_PROVIDER: fn(&str) -> Option<Vec<u8>> = mock_provider;

@@ -283,7 +283,7 @@ dependencies = [
 
 [[package]]
 name = "builder"
-version = "0.1.30"
+version = "0.2.0"
 dependencies = [
  "builder-assemble",
  "builder-command",
@@ -302,7 +302,7 @@ dependencies = [
 
 [[package]]
 name = "builder-assemble"
-version = "0.1.30"
+version = "0.2.0"
 dependencies = [
  "base64 0.23.1",
  "builder-command",
@@ -314,21 +314,19 @@ dependencies = [
 
 [[package]]
 name = "builder-assets"
-version = "0.1.30"
+version = "0.2.0"
 dependencies = [
- "fluent-langneg",
- "icu_locid",
+ "icu_locale_core",
  "rust-embed",
 ]
 
 [[package]]
 name = "builder-command"
-version = "0.1.30"
+version = "0.2.0"
 dependencies = [
  "builder-assets",
  "camino-fs",
- "icu_locid",
- "insta",
+ "icu_locale_core",
  "log",
  "serde",
  "serde_json",
@@ -338,7 +336,7 @@ dependencies = [
 
 [[package]]
 name = "builder-copy"
-version = "0.1.30"
+version = "0.2.0"
 dependencies = [
  "builder-command",
  "common",
@@ -347,7 +345,7 @@ dependencies = [
 
 [[package]]
 name = "builder-fontforge"
-version = "0.1.30"
+version = "0.2.0"
 dependencies = [
  "builder-command",
  "camino-fs",
@@ -359,18 +357,18 @@ dependencies = [
 
 [[package]]
 name = "builder-localized"
-version = "0.1.30"
+version = "0.2.0"
 dependencies = [
  "builder-command",
  "camino-fs",
  "common",
- "icu_locid",
+ "icu_locale_core",
  "log",
 ]
 
 [[package]]
 name = "builder-sass"
-version = "0.1.30"
+version = "0.2.0"
 dependencies = [
  "builder-command",
  "common",
@@ -382,7 +380,7 @@ dependencies = [
 
 [[package]]
 name = "builder-swift-package"
-version = "0.1.30"
+version = "0.2.0"
 dependencies = [
  "builder-command",
  "common",
@@ -392,7 +390,7 @@ dependencies = [
 
 [[package]]
 name = "builder-uniffi"
-version = "0.1.30"
+version = "0.2.0"
 dependencies = [
  "builder-command",
  "camino-fs",
@@ -404,7 +402,7 @@ dependencies = [
 
 [[package]]
 name = "builder-wasm"
-version = "0.1.30"
+version = "0.2.0"
 dependencies = [
  "anyhow",
  "base64 0.23.1",
@@ -619,7 +617,7 @@ checksum = "8f7f11958434c85b6efac08f8299dc08bd263184ce080232e2168940cda4368e"
 
 [[package]]
 name = "common"
-version = "0.1.30"
+version = "0.2.0"
 dependencies = [
  "anyhow",
  "base64 0.23.1",
@@ -628,7 +626,7 @@ dependencies = [
  "camino-fs",
  "flate2",
  "fs-err 3.3.3",
- "icu_locid",
+ "icu_locale_core",
  "insta",
  "log",
  "rust-embed",
@@ -1055,15 +1053,6 @@ dependencies = [
 ]
 
 [[package]]
-name = "fluent-langneg"
-version = "0.14.2"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "1d5439a5e4ef14dc761bfe1d6ecbc4ba6fd698814ee65e7e623fa85aa9348dcc"
-dependencies = [
- "icu_locid",
-]
-
-[[package]]
 name = "fnv"
 version = "1.0.7"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -1332,23 +1321,11 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "25d29b57c17c6528d0dc4c2141cfa2d08200465acb537a3909c8b9b8a4a984c0"
 dependencies = [
  "displaydoc",
- "litemap 0.8.3",
- "tinystr 0.8.5",
- "writeable 0.6.4",
- "zerovec",
-]
-
-[[package]]
-name = "icu_locid"
-version = "1.5.0"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "13acbb8371917fc971be86fc8057c41a64b521c184808a698c02acc242dbf637"
-dependencies = [
- "displaydoc",
- "litemap 0.7.5",
+ "litemap",
  "serde",
- "tinystr 0.7.6",
- "writeable 0.5.5",
+ "tinystr",
+ "writeable",
+ "zerovec",
 ]
 
 [[package]]
@@ -1400,7 +1377,7 @@ checksum = "413099315636c588ee8f011190b329b971a09a8fae9d157e01dcae8379468514"
 dependencies = [
  "displaydoc",
  "icu_locale_core",
- "writeable 0.6.4",
+ "writeable",
  "yoke",
  "zerofrom",
  "zerotrie",
@@ -1607,12 +1584,6 @@ name = "linux-raw-sys"
 version = "0.12.1"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "32a66949e030da00e8c7d4434b251670a91556f4144941d37452769c25d58a53"
-
-[[package]]
-name = "litemap"
-version = "0.7.5"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "23fb14cb19457329c82206317a5663005a4d404783dc74f4252769b0d5f42856"
 
 [[package]]
 name = "litemap"
@@ -2619,21 +2590,12 @@ dependencies = [
 
 [[package]]
 name = "tinystr"
-version = "0.7.6"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "9117f5d4db391c1cf6927e7bea3db74b9a1c1add8f7eda9ffd5364f40f57b82f"
-dependencies = [
- "displaydoc",
- "serde",
-]
-
-[[package]]
-name = "tinystr"
 version = "0.8.5"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "abc840c238154d58f9e86b2792261edfde565a17696e1cda1a449de27979801a"
 dependencies = [
  "displaydoc",
+ "serde_core",
  "zerovec",
 ]
 
@@ -3214,12 +3176,6 @@ checksum = "1ebf944e87a7c253233ad6766e082e3cd714b5d03812acc24c318f549614536e"
 
 [[package]]
 name = "writeable"
-version = "0.5.5"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "1e9df38ee2d2c3c5948ea468a8406ff0db0b29ae1ffde1bcf20ef305bcc95c51"
-
-[[package]]
-name = "writeable"
 version = "0.6.4"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "3ad82d2a33cdc9674dc7465672f271e096168fcdbe0f799d9e6db8c5892679dc"
@@ -3369,6 +3325,7 @@ version = "0.11.9"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "f58a2799cfe9a1670c7ea8edbd52ef8edb93cb37a7f83bf31ba9e35d9dae6a40"
 dependencies = [
+ "serde",
  "yoke",
  "zerofrom",
  "zerovec-derive",

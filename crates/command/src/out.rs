@@ -1,5 +1,5 @@
 use camino_fs::*;
-use icu_locid::LanguageIdentifier;
+use icu_locale_core::LanguageIdentifier;
 use serde::{Deserialize, Serialize};
 use std::fmt::Display;
 
