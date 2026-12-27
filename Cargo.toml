@@ -6,7 +6,7 @@ members = ["crates/*"]
 exclude = ["crates/examples"]
 
 [workspace.package]
-version = "0.1.29"
+version = "0.1.30"
 repository = "https://github.com/human-solutions/builder"
 license = "MIT"
 edition = "2024"
@@ -34,6 +34,10 @@ pr-run-mode = "plan"
 install-updater = false
 # Path that installers should place binaries in
 install-path = "CARGO_HOME"
+
+# GitHub has removed the macos-13 runner that dist uses by default
+[workspace.metadata.dist.github-custom-runners]
+aarch64-apple-darwin = "macos-15"
 
 [workspace.dependencies]
 anyhow = "1.0"
