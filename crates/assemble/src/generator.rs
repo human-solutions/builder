@@ -10,7 +10,7 @@ pub fn generate_code(assets: &[Asset]) -> String {
     format!(
         r#"
 // This is a generated file. Do not edit.
-use icu_locid::{{langid, LanguageIdentifier}};
+use icu_locale_core::{{langid, LanguageIdentifier}};
 
 {constants}
 

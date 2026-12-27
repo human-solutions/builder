@@ -1,5 +1,5 @@
 use crate::{asset::Asset, encoding::Encoding, file_path::FilePathParts, negotiation};
-use icu_locid::LanguageIdentifier;
+use icu_locale_core::LanguageIdentifier;
 
 /// AssetSet represents all variants of a single asset (different encodings and languages).
 /// Previously known as Asset in the generated code.
@@ -126,7 +126,7 @@ impl AssetSet {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use icu_locid::langid;
+    use icu_locale_core::langid;
 
     // Mock provider for testing
     static MOCK_PROVIDER: fn(&str) -> Option<Vec<u8>> = mock_provider;

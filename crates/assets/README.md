@@ -16,7 +16,6 @@ Created the `crates/assets` crate implementing the complete API specification fr
 ## Key Features
 
 - **No breakage**: Pure additive change, existing functionality unaffected
-- **Content negotiation**: Uses `fluent-langneg` for language negotiation
 - **File path construction**: Handles both regular and translated file patterns
 - **Static lifetime ready**: Designed for generated code patterns
 - **Comprehensive API**: All functionality specified in issue 109
@@ -101,6 +100,5 @@ Asset code is automatically generated during `BuilderCmd.run()` after all file o
 
 ## Dependencies
 
-- `icu_locid`: Language identifier support
-- `fluent_langneg`: Language negotiation algorithms
+- `icu_locale_core`: Language identifier support
 - `rust-embed`: Asset embedding support (for generated code)

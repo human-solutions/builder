@@ -1,6 +1,5 @@
 use crate::encoding::Encoding;
-use fluent_langneg::{NegotiationStrategy, negotiate_languages};
-use icu_locid::LanguageIdentifier;
+use icu_locale_core::LanguageIdentifier;
 
 /// Negotiates the best encoding from the Accept-Encoding header.
 ///
@@ -63,36 +62,58 @@ pub fn negotiate_encoding(accept_encoding: &str, available_encodings: &[Encoding
 
 /// Negotiates the best language from the Accept-Language header
 /// or returns None when there is no match.
+///
+/// This is the first requested language that is available, or else the closest
+/// available one with the same language: `en-US` matches `en`, `en` matches
+/// `en-US` and `en-US` matches `en-GB`. Different scripts never match. The language
+/// neutral `und` is the last choice.
 pub fn negotiate_language(
     accept_language: &str,
     available_languages: &[LanguageIdentifier],
 ) -> Option<LanguageIdentifier> {
-    if available_languages.is_empty() {
-        return None;
-    }
-
-    // Parse the Accept-Language header into LanguageIdentifiers
-    let requested: Vec<LanguageIdentifier> = accept_language
+    accept_language
+        .replace('_', "-")
         .split(',')
-        .filter_map(|lang_part| {
-            let lang_tag = lang_part.split(';').next()?.trim();
-            lang_tag.parse().ok()
+        .filter_map(|part| part.split(';').next()?.trim().parse().ok())
+        .find_map(|req: LanguageIdentifier| {
+            available_languages
+                .iter()
+                .filter(|lang| {
+                    lang.language == req.language
+                        && (lang.script == req.script
+                            || lang.script.is_none()
+                            || req.script.is_none())
+                })
+                // false is less than true, so the conditions are what to avoid
+                .min_by_key(|lang| {
+                    (
+                        **lang != req,
+                        lang.region != req.region,
+                        lang.region.is_some(),
+                        lang.script != req.script,
+                        lang.variants != req.variants,
+                        !is_main_region(lang),
+                    )
+                })
         })
-        .collect();
+        .or_else(|| {
+            available_languages
+                .iter()
+                .find(|lang| lang.language.is_unknown())
+        })
+        .cloned()
+}
 
-    if requested.is_empty() {
-        return None;
-    }
-
-    // Use fluent-langneg for proper language negotiation
-    let result = negotiate_languages(
-        &requested,
-        available_languages,
-        None, // No default language - return None if no match
-        NegotiationStrategy::Filtering,
-    );
-
-    result.into_iter().next().cloned()
+/// `en-US`, `pt-BR`, `de-DE`, `fr-FR` and so on: preferred to for example `de-AT`
+fn is_main_region(lang: &LanguageIdentifier) -> bool {
+    lang.region.is_some_and(|region| {
+        let region = region.as_str();
+        match lang.language.as_str() {
+            "en" => region == "US",
+            "pt" => region == "BR",
+            language => region.eq_ignore_ascii_case(language),
+        }
+    })
 }
 
 /// Parses a quality value from a q-parameter (e.g., "q=0.8")
@@ -119,7 +140,7 @@ fn matches_encoding(encoding_name: &str, available: Encoding) -> bool {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use icu_locid::langid;
+    use icu_locale_core::langid;
 
     #[test]
     fn test_negotiate_encoding_basic() {
@@ -207,6 +228,43 @@ mod tests {
             negotiate_language("es, fr, en", &available),
             Some(langid!("fr"))
         );
+    }
+
+    #[test]
+    fn test_negotiate_language_closest() {
+        for (requested, available, expected) in [
+            // an exact match is better than a general one
+            ("en-GB", "en en-GB", "en-GB"),
+            ("en-GB", "en-US en", "en"),
+            // without a general one, any region is better than nothing
+            ("en-GB", "de en-US", "en-US"),
+            // the main region is preferred
+            ("de", "de-AT de-DE", "de-DE"),
+            ("en", "en-GB en-US", "en-US"),
+            ("pt", "pt-PT pt-BR", "pt-BR"),
+            ("de", "de-AT de-CH", "de-AT"),
+            // the order of the requested languages comes first
+            ("en-GB, fr", "fr en-US", "en-US"),
+            ("sv;q=0.9, fr;q=0.8", "en fr", "fr"),
+            // scripts
+            ("zh-Hant-TW", "zh-Hans zh-Hant", "zh-Hant"),
+            ("zh-Hant", "zh-Hans", "-"),
+            ("zh-TW", "zh-Hans zh", "zh"),
+            ("sr", "sr-Latn", "sr-Latn"),
+            // the separator can be an underscore
+            ("fr_CA", "en fr", "fr"),
+            // language neutral
+            ("ja", "en und", "und"),
+            ("ja, en", "und en", "en"),
+            // ignored values
+            ("*, not a language, fr", "en fr", "fr"),
+            ("*", "en fr", "-"),
+        ] {
+            let available: Vec<_> = available.split(' ').map(|l| l.parse().unwrap()).collect();
+            let found = negotiate_language(requested, &available)
+                .map_or("-".to_string(), |lang| lang.to_string());
+            assert_eq!(found, expected, "{requested} in {available:?}");
+        }
     }
 
     #[test]

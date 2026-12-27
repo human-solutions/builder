@@ -1,6 +1,6 @@
 use builder_command::Encoding;
 use camino_fs::{Utf8PathBuf, Utf8PathExt};
-use icu_locid::langid;
+use icu_locale_core::langid;
 
 use crate::site_fs::{
     Asset, AssetEncodings, AssetPath, SiteFile, TranslatedAssetPath, checksum_from, parse_site,

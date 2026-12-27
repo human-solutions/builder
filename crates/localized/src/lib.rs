@@ -5,7 +5,7 @@ use builder_command::LocalizedCmd;
 use camino_fs::*;
 use common::site_fs::write_translations;
 use common::{Timer, log_command, log_operation, log_trace};
-use icu_locid::LanguageIdentifier;
+use icu_locale_core::LanguageIdentifier;
 
 pub fn run(cmd: &mut LocalizedCmd) {
     let _timer = Timer::new("LOCALIZED processing");
@@ -57,7 +57,8 @@ fn get_variants(cmd: &LocalizedCmd) -> Vec<(LanguageIdentifier, Vec<u8>)> {
 
         if file.is_file() && file_extension_match {
             let loc = file.file_stem().unwrap();
-            let langid: LanguageIdentifier = loc.parse().unwrap();
+            // the files can be named both fr-CA and fr_CA
+            let langid: LanguageIdentifier = loc.replace('_', "-").parse().unwrap();
             let content = file.read_bytes().unwrap();
             log_trace!(
                 "LOCALIZED",

@@ -3,7 +3,7 @@ mod tests {
     use crate::site_fs::{SiteFile, write_file_to_site, write_translations};
     use builder_command::{Encoding, Output};
     use camino_fs::{Utf8PathBuf, Utf8PathBufExt, Utf8PathExt};
-    use icu_locid::langid;
+    use icu_locale_core::langid;
     use tempfile::TempDir;
 
     #[test]
@@ -125,6 +125,6 @@ mod tests {
         assert!(generated_content.contains(r#"langid!("de")"#));
     }
 
-    // Note: Code generation format details are covered by snapshot tests in out_snapshot_test.rs
+    // Note: Code generation format details are covered by snapshot tests in asset_code_generation_test.rs
     // This test focuses on the end-to-end workflow and metadata collection accuracy
 }
