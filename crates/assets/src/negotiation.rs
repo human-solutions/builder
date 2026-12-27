@@ -2,7 +2,10 @@ use crate::encoding::Encoding;
 use fluent_langneg::{NegotiationStrategy, negotiate_languages};
 use icu_locid::LanguageIdentifier;
 
-/// Negotiates the best encoding from the Accept-Encoding header
+/// Negotiates the best encoding from the Accept-Encoding header.
+///
+/// Falls back to the uncompressed variant, which all clients can read, or to the
+/// most preferred one when there is no uncompressed variant.
 pub fn negotiate_encoding(accept_encoding: &str, available_encodings: &[Encoding]) -> Encoding {
     // Parse the Accept-Encoding header
     let mut preferences = Vec::new();
@@ -48,7 +51,9 @@ pub fn negotiate_encoding(accept_encoding: &str, available_encodings: &[Encoding
         }
     }
 
-    // Fallback: return the most preferred available encoding
+    if available_encodings.contains(&Encoding::Identity) {
+        return Encoding::Identity;
+    }
     available_encodings
         .iter()
         .min_by_key(|encoding| encoding.preference_order())
@@ -57,7 +62,7 @@ pub fn negotiate_encoding(accept_encoding: &str, available_encodings: &[Encoding
 }
 
 /// Negotiates the best language from the Accept-Language header
-/// or falls back to "en" if present otherwise the first available language
+/// or returns None when there is no match.
 pub fn negotiate_language(
     accept_language: &str,
     available_languages: &[LanguageIdentifier],
@@ -105,7 +110,6 @@ fn matches_encoding(encoding_name: &str, available: Encoding) -> bool {
         "br" => available == Encoding::Brotli,
         "brotli" => available == Encoding::Brotli,
         "gzip" => available == Encoding::Gzip,
-        "deflate" => available == Encoding::Gzip, // Treat deflate as gzip
         "identity" => available == Encoding::Identity,
         "*" => true, // Wildcard matches any encoding
         _ => false,
@@ -150,13 +154,18 @@ mod tests {
 
     #[test]
     fn test_negotiate_encoding_fallback() {
-        let available = [Encoding::Gzip, Encoding::Identity];
+        let available = [Encoding::Brotli, Encoding::Gzip, Encoding::Identity];
 
-        // Request brotli but it's not available, should fallback to most preferred
-        assert_eq!(
-            negotiate_encoding("br", &available),
-            Encoding::Gzip // Has preference order 1 vs Identity's 2
-        );
+        for unsupported in ["", "zstd", "deflate", "br;q=0"] {
+            assert_eq!(
+                negotiate_encoding(unsupported, &available),
+                Encoding::Identity
+            );
+        }
+
+        // there is no uncompressed variant
+        let available = [Encoding::Gzip, Encoding::Brotli];
+        assert_eq!(negotiate_encoding("zstd", &available), Encoding::Brotli);
     }
 
     #[test]

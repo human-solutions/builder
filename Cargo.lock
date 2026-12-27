@@ -267,7 +267,7 @@ dependencies = [
 
 [[package]]
 name = "builder"
-version = "0.1.28"
+version = "0.1.29"
 dependencies = [
  "builder-assemble",
  "builder-command",
@@ -279,7 +279,6 @@ dependencies = [
  "builder-uniffi",
  "builder-wasm",
  "camino-fs",
- "cargo_metadata 0.22.0",
  "common",
  "insta",
  "serde_yaml",
@@ -287,7 +286,7 @@ dependencies = [
 
 [[package]]
 name = "builder-assemble"
-version = "0.1.28"
+version = "0.1.29"
 dependencies = [
  "base64",
  "builder-command",
@@ -299,7 +298,7 @@ dependencies = [
 
 [[package]]
 name = "builder-assets"
-version = "0.1.28"
+version = "0.1.29"
 dependencies = [
  "fluent-langneg",
  "icu_locid",
@@ -308,11 +307,10 @@ dependencies = [
 
 [[package]]
 name = "builder-command"
-version = "0.1.28"
+version = "0.1.29"
 dependencies = [
  "builder-assets",
  "camino-fs",
- "fs-err 3.1.2",
  "icu_locid",
  "insta",
  "log",
@@ -324,7 +322,7 @@ dependencies = [
 
 [[package]]
 name = "builder-copy"
-version = "0.1.28"
+version = "0.1.29"
 dependencies = [
  "builder-command",
  "common",
@@ -333,18 +331,19 @@ dependencies = [
 
 [[package]]
 name = "builder-fontforge"
-version = "0.1.28"
+version = "0.1.29"
 dependencies = [
  "builder-command",
  "camino-fs",
  "common",
  "log",
  "seahash",
+ "tempfile",
 ]
 
 [[package]]
 name = "builder-localized"
-version = "0.1.28"
+version = "0.1.29"
 dependencies = [
  "builder-command",
  "camino-fs",
@@ -355,7 +354,7 @@ dependencies = [
 
 [[package]]
 name = "builder-sass"
-version = "0.1.28"
+version = "0.1.29"
 dependencies = [
  "builder-command",
  "common",
@@ -367,7 +366,7 @@ dependencies = [
 
 [[package]]
 name = "builder-swift-package"
-version = "0.1.28"
+version = "0.1.29"
 dependencies = [
  "builder-command",
  "common",
@@ -377,7 +376,7 @@ dependencies = [
 
 [[package]]
 name = "builder-uniffi"
-version = "0.1.28"
+version = "0.1.29"
 dependencies = [
  "builder-command",
  "camino-fs",
@@ -389,7 +388,7 @@ dependencies = [
 
 [[package]]
 name = "builder-wasm"
-version = "0.1.28"
+version = "0.1.29"
 dependencies = [
  "anyhow",
  "base64",
@@ -404,7 +403,6 @@ dependencies = [
  "wasm-bindgen-cli-support",
  "wasm-opt",
  "wasmbin",
- "which",
 ]
 
 [[package]]
@@ -604,7 +602,7 @@ checksum = "b05b61dc5112cbb17e4b6cd61790d9845d13888356391624cbe7e41efeac1e75"
 
 [[package]]
 name = "common"
-version = "0.1.28"
+version = "0.1.29"
 dependencies = [
  "anyhow",
  "base64",

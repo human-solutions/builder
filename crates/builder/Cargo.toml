@@ -21,7 +21,6 @@ builder-swift-package = { path = "../swift_package" }
 common = { path = "../common" }
 
 camino-fs.workspace = true
-cargo_metadata.workspace = true
 serde_yaml.workspace = true
 
 [dev-dependencies]

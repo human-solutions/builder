@@ -5,9 +5,10 @@ use serde::{Deserialize, Serialize};
 
 use crate::Output;
 
-#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[derive(Default, Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub enum DebugSymbolsMode {
     /// Strip debug symbols without preserving them
+    #[default]
     Strip,
     /// Keep debug symbols in the main WASM file
     Keep,
@@ -15,12 +16,6 @@ pub enum DebugSymbolsMode {
     WriteTo(Utf8PathBuf),
     /// Write debug symbols next to the main WASM file with .debug.wasm extension and strip from main file
     WriteAdjacent,
-}
-
-impl Default for DebugSymbolsMode {
-    fn default() -> Self {
-        Self::Strip
-    }
 }
 
 impl DebugSymbolsMode {

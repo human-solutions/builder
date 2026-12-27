@@ -12,7 +12,6 @@ version.workspace = true
 builder-assets = { path = "../assets" }
 
 camino-fs.workspace = true
-fs-err.workspace = true
 icu_locid = { workspace = true, features = ["serde"] }
 log.workspace = true
 serde.workspace = true

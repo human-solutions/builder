@@ -6,22 +6,22 @@ A command-line tool for building web assets, WASM, and mobile libraries. Builder
 
 Builder uses a two-phase architecture:
 
-1. **Generation Phase**: Rust build scripts use the `BuilderCmd` struct with fluent builder pattern methods to configure build commands programmatically, then generate a `builder.json` configuration file
-2. **Execution Phase**: The `builder` CLI tool reads the JSON configuration file and executes each build command in sequence
+1. **Generation Phase**: Rust build scripts use the `BuilderCmd` struct with fluent builder pattern methods to configure build commands programmatically, then generate a `builder.yaml` configuration file
+2. **Execution Phase**: The `builder` CLI tool reads the YAML configuration file and executes each build command in sequence
 
-This design allows for both programmatic configuration from Rust build scripts and standalone CLI usage. The JSON format ensures all command data is preserved accurately and provides human-readable configuration files.
+This design allows for both programmatic configuration from Rust build scripts and standalone CLI usage. The YAML format ensures all command data is preserved accurately and provides human-readable configuration files.
 
 ## Features
 
 - **SASS/SCSS Compilation** - Compiles SCSS files using dart-sass (if available) or built-in grass compiler. Supports CSS optimization with LightningCSS, string replacements, and outputs with browser compatibility targets.
 
-- **WASM Building** - Compiles Rust packages to WebAssembly for web targets. Runs `cargo build --target wasm32-unknown-unknown`, generates JS bindings with wasm-bindgen, optimizes with wasm-opt in release mode, and includes smart caching to skip unchanged builds.
+- **WASM Building** - Compiles Rust packages to WebAssembly for web targets. Runs `cargo build --target wasm32-unknown-unknown`, generates JS bindings with wasm-bindgen, and optimizes with wasm-opt for all profiles except debug.
 
 - **Uniffi Bindings** - Generates Swift and Kotlin language bindings from UniFFI definition files (.udl). Features intelligent caching that compares UDL files, config files, and CLI parameters to avoid regeneration. Automatically fixes Swift modulemap files for framework usage.
 
 - **Swift Package Generation** - Creates Swift packages using the swift-package crate. Configures build settings based on release/debug mode and respects global verbose settings.
 
-- **FontForge Integration** - Processes SFD (Spline Font Database) files using FontForge to generate WOFF2 and OTF formats. Includes content-based caching via seahash, and on macOS automatically installs OTF fonts to `~/Library/Fonts/`.
+- **FontForge Integration** - Processes SFD (Spline Font Database) files using FontForge to generate WOFF2 and OTF formats. Includes content-based caching via seahash, and on macOS automatically installs OTF fonts to `~/Library/Fonts/`. With `verify_only`, it fails if the generated font is outdated instead of running FontForge.
 
 - **Asset Assembly** - Scans asset directories and generates Rust code for asset management using the `builder-assets` crate. Creates static AssetSet variables with content negotiation support. Supports both embedded assets (using rust-embed) and filesystem-based loading. Generates formatted Rust code with comprehensive metadata preservation.
 
@@ -85,13 +85,13 @@ fn main() {
 
 ### CLI Usage
 
-Builder can also be used directly with a JSON configuration file:
+Builder can also be used directly with a YAML configuration file:
 
 ```bash
-builder path/to/builder.json
+builder path/to/builder.yaml
 ```
 
-The JSON configuration file defines which build commands to execute and their parameters. Each command type has its own configuration options and will be executed in the order specified. The JSON format is human-readable and can be manually edited or generated programmatically.
+The YAML configuration file defines which build commands to execute and their parameters. Each command type has its own configuration options and will be executed in the order specified. The YAML format is human-readable and can be manually edited or generated programmatically.
 
 ### Asset Code Generation
 

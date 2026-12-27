@@ -54,9 +54,14 @@ impl AssetSet {
         // Negotiate language (if languages are available)
         let lang = if let Some(available_languages) = self.available_languages {
             let accepted_languages = accept_languages.unwrap_or("");
-            // Try to negotiate, fall back to first available language if no match
-            negotiation::negotiate_language(accepted_languages, available_languages)
-                .or_else(|| available_languages.first().cloned())
+            // Fall back to English, or the first language when it's not available
+            negotiation::negotiate_language(accepted_languages, available_languages).or_else(|| {
+                available_languages
+                    .iter()
+                    .find(|lang| lang.language.as_str() == "en")
+                    .or(available_languages.first())
+                    .cloned()
+            })
         } else {
             None
         };
@@ -82,18 +87,10 @@ impl AssetSet {
         }
 
         // Check if the requested language is available (if specified)
-        if let Some(requested_lang) = lang {
-            if let Some(available_langs) = self.available_languages {
-                if !available_langs.contains(requested_lang) {
-                    return None;
-                }
-            } else {
-                // Language requested but no languages available
-                return None;
-            }
-        } else if self.available_languages.is_some() {
-            // No language requested but languages are available - this might be valid
-            // depending on use case, for now we'll allow it
+        if let Some(requested_lang) = lang
+            && !self.available_languages?.contains(requested_lang)
+        {
+            return None;
         }
 
         Some(Asset::new(
@@ -232,6 +229,23 @@ mod tests {
         assert_eq!(asset.encoding, Encoding::Identity);
         assert_eq!(asset.lang, Some(langid!("de")));
         assert_eq!(asset.file_path(), "css/style.hash123=.css/de.css");
+    }
+
+    #[test]
+    fn test_falls_back_to_english() {
+        static LANGUAGES: [LanguageIdentifier; 3] = [langid!("ar"), langid!("en"), langid!("fr")];
+        let asset_set = AssetSet::new(
+            "/css/style.css",
+            TEST_PARTS,
+            &TEST_ENCODINGS,
+            Some(&LANGUAGES),
+            "text/css",
+            &MOCK_PROVIDER,
+        );
+        for unavailable in [None, Some("hi")] {
+            let asset = asset_set.asset_for(None, unavailable).unwrap();
+            assert_eq!(asset.lang, Some(langid!("en")));
+        }
     }
 
     static TEST_LANGUAGES_2: [LanguageIdentifier; 2] = [langid!("en"), langid!("fr")];

@@ -103,7 +103,8 @@ pub fn generate_multi_provider_asset_code(config: &AssetCodeConfig) -> String {
     // Generate provider functions and RustEmbed structs
     let (embed_provider, embed_struct) = if let Some(embed_config) = &config.embed_config {
         let embed_struct = format!(
-            r#"#[derive(Embed)]
+            r#"#[cfg(not(target_family = "wasm"))]
+#[derive(Embed)]
 #[folder = "{}"]
 pub struct EmbedAssetFiles;"#,
             embed_config.base_path
@@ -111,7 +112,10 @@ pub struct EmbedAssetFiles;"#,
 
         let provider = r#"/// Provider function for loading embedded asset data
 fn load_embed_asset(path: &str) -> Option<Vec<u8>> {
-    EmbedAssetFiles::get(path).map(|f| f.data.into_owned())
+    #[cfg(not(target_family = "wasm"))]
+    return EmbedAssetFiles::get(path).map(|f| f.data.into_owned());
+    #[cfg(target_family = "wasm")]
+    panic!("{path} is not embedded, since wasm builds only contain the asset urls");
 }
 static LOAD_EMBED_ASSET: fn(&str) -> Option<Vec<u8>> = load_embed_asset;"#
             .to_string();

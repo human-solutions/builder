@@ -28,7 +28,7 @@ Run the builder tool:
 ./target/release/builder -V
 
 # Run with configuration file
-./target/release/builder path/to/builder.json
+./target/release/builder path/to/builder.yaml
 
 # Example using the examples crate
 cd crates/examples
@@ -39,8 +39,8 @@ cargo run  # This builds and runs the example
 
 Builder is a Rust workspace containing a command-line tool for building web assets, WASM, and mobile libraries. The architecture is:
 
-1. **Configuration Phase**: Rust build scripts use the `BuilderCmd` struct (from `builder-command` crate) with fluent builder pattern to configure build commands, then generate a `builder.json` file
-2. **Execution Phase**: The `builder` CLI binary reads the JSON configuration and executes each build command in sequence
+1. **Configuration Phase**: Rust build scripts use the `BuilderCmd` struct (from `builder-command` crate) with fluent builder pattern to configure build commands, then generate a `builder.yaml` file
+2. **Execution Phase**: The `builder` CLI binary reads the YAML configuration and executes each build command in sequence
 
 Key files:
 - `crates/command/src/lib.rs` - Contains `BuilderCmd` fluent API and `Cmd` enum with all command types
@@ -60,7 +60,7 @@ The `Cmd` enum in `crates/command/src/lib.rs` supports these build operations:
 - **Localized** - Internationalized content handling
 - **Copy** - Simple file copying with filtering
 
-## JSON Configuration Format
+## YAML Configuration Format
 
 Build scripts create configuration using the fluent API:
 
@@ -73,10 +73,10 @@ BuilderCmd::new()
             .asset_code_gen("src/assets.rs", DataProvider::Embed)))
     .add_wasm(WasmProcessingCmd::new("my-wasm-package", Profile::Release)
         .add_output(Output::new("dist/wasm")))
-    .run();  // Generates builder.json and executes
+    .run();  // Generates builder.yaml and executes
 ```
 
-This generates a JSON configuration that the CLI tool processes.
+This generates a YAML configuration that the CLI tool processes.
 
 ## Workspace Structure
 
@@ -189,7 +189,7 @@ This project uses `cargo-dist` for releases:
 
 - Uses `camino-fs` for UTF-8 path handling throughout
 - Error handling with `anyhow` 
-- JSON serialization via `serde` for configuration files
+- YAML serialization via `serde` for configuration files
 - Workspace uses Rust 2024 edition
 - All command modules implement caching based on content hashes
 - Asset code generation supports content negotiation and compression

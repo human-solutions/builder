@@ -19,3 +19,9 @@ fn test_localized() {
 
     run(&mut cli);
 }
+
+#[test]
+#[should_panic(expected = "No 'svg' files found")]
+fn no_translations_is_an_error() {
+    run(&mut LocalizedCmd::new("src/tests/data/missing", "svg"));
+}
